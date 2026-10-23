@@ -6,6 +6,7 @@
 <title>Buys — ตลาดฟรีแลนซ์สำหรับชาว Pi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
 :root{
   --bg:#0D0A14; --bg2:#141021; --card:#171129; --card2:#1D1533;
@@ -111,6 +112,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:28px 0 40px;colo
     <nav>
       <a href="#cats">หมวดงาน</a><a href="#freelancers">ฟรีแลนซ์</a><a href="#jobs">ประกาศงาน</a><a href="#join">ร่วมเป็นฟรีแลนซ์</a>
     </nav>
+    <span id="piUser" class="pitag" style="display:none;margin-left:10px"></span>
     <a class="btn primary sm" href="#post" style="margin-left:8px">+ ลงประกาศจ้างงาน</a>
   </div>
 </header>
@@ -313,6 +315,30 @@ document.getElementById('joinForm').addEventListener('submit',e=>{
   document.getElementById('freelancers').scrollIntoView({behavior:'smooth'});
 });
 loadSaved(); renderCats(); renderFreel(); renderJobs();
+</script>
+<script>
+(async function(){
+  if(!window.Pi) return;
+  function onIncompletePaymentFound(payment){ /* payments are not enabled in this version */ }
+  try{
+    await Pi.init({ version: "2.0" });
+    const auth = await Pi.authenticate(["username"], onIncompletePaymentFound);
+    if(!auth || !auth.accessToken) return;
+    const res = await fetch("https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com/pi/auth/v1/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ accessToken: auth.accessToken })
+    });
+    if(!res.ok) return;
+    const data = await res.json();
+    window.__piSessionToken = data.sessionToken;
+    const uname = data.user && data.user.username ? data.user.username : "";
+    if(uname){
+      const el = document.getElementById("piUser");
+      if(el){ el.textContent = "π @" + uname; el.style.display = "inline-flex"; }
+    }
+  }catch(e){ /* outside Pi Browser or sign-in declined: the app keeps working normally */ }
+})();
 </script>
 </body>
 </html>
