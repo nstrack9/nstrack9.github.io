@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buys — ตลาดฟรีแลนซ์สำหรับชาว Pi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0D0A14; --bg2:#141021; --card:#171129; --card2:#1D1533;
+  --line:rgba(255,255,255,.09); --txt:#F4F1FA; --mut:#A79FC0;
+  --acc:#8A3FFC; --acc2:#B388FF; --pink:#F778BA; --grn:#22C55E; --gold:#F5B544;
+  --r:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Prompt',sans-serif;font-weight:300;
+  background-image:radial-gradient(900px 480px at 15% -5%,rgba(138,63,252,.20),transparent 60%),radial-gradient(800px 420px at 90% 0%,rgba(247,120,186,.10),transparent 60%);}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:50;background:rgba(13,10,20,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.hbar{display:flex;align-items:center;gap:18px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;letter-spacing:-.02em}
+.logo .pi{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--acc),#5B21B6);display:grid;place-items:center;font-size:20px;color:#fff;box-shadow:0 6px 18px rgba(138,63,252,.45)}
+.logo small{font-size:10px;color:var(--mut);font-weight:400;display:block;letter-spacing:.06em}
+nav{margin-left:auto;display:flex;gap:22px;font-size:14px;color:var(--mut)}
+nav a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card2);color:#fff;
+  padding:10px 18px;border-radius:999px;font-family:'Prompt';font-size:14px;font-weight:500;cursor:pointer;transition:.2s}
+.btn:hover{border-color:rgba(255,255,255,.28)}
+.btn.primary{background:#fff;color:#14102G;border-color:#fff}
+.btn.acc{background:var(--acc);border-color:var(--acc)}
+.btn.acc:hover{background:#9D5CFF}
+.btn.sm{padding:7px 14px;font-size:13px}
+.hero{padding:64px 0 30px;text-align:left}
+.kicker{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  padding:6px 14px;border-radius:999px;font-size:12.5px;color:var(--acc2);letter-spacing:.04em}
+.hero h1{font-size:clamp(34px,5.4vw,58px);font-weight:700;line-height:1.12;letter-spacing:-.02em;margin:20px 0 12px;max-width:760px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--acc2),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);font-size:17px;max-width:620px}
+.search{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
+.search input,.search select{flex:1;min-width:200px;background:var(--card);border:1px solid var(--line);color:#fff;
+  border-radius:999px;padding:13px 20px;font-family:'Prompt';font-size:15px;outline:none}
+.search select{flex:0 1 220px;appearance:none}
+.search input:focus,.search select:focus{border-color:var(--acc)}
+.stats{display:flex;gap:34px;margin-top:30px;flex-wrap:wrap}
+.stats b{font-family:'Fira Code';font-size:22px;font-weight:500;display:block}
+.stats span{color:var(--mut);font-size:13px}
+section{padding:38px 0}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:18px}
+.sec-head h2{font-size:24px;font-weight:600;letter-spacing:-.01em}
+.sec-head span{color:var(--mut);font-size:13.5px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;cursor:pointer;transition:.2s}
+.cat:hover{border-color:var(--acc);transform:translateY(-2px)}
+.cat .ic{font-size:26px;margin-bottom:10px}
+.cat h3{font-size:15px;font-weight:500}
+.cat p{color:var(--mut);font-size:12.5px;margin-top:3px}
+.cat.on{border-color:var(--acc);background:var(--card2);box-shadow:0 0 0 1px var(--acc) inset}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:14px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:10px;transition:.2s}
+.fcard:hover{border-color:rgba(255,255,255,.25);transform:translateY(-2px)}
+.fcard .top{display:flex;gap:12px;align-items:center}
+.ava{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:24px;flex:none}
+.fcard h3{font-size:16px;font-weight:600;line-height:1.25}
+.fcard .role{color:var(--acc2);font-size:12.5px}
+.fcard .desc{color:var(--mut);font-size:13.5px;line-height:1.55;flex:1}
+.meta{display:flex;gap:14px;font-size:12.5px;color:var(--mut);flex-wrap:wrap}
+.meta b{color:#fff;font-family:'Fira Code';font-weight:500}
+.stars{color:var(--gold)}
+.price{display:flex;align-items:baseline;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.price b{font-family:'Fira Code';font-size:19px;font-weight:500}
+.price span{color:var(--mut);font-size:12.5px}
+.pitag{margin-left:auto;font-size:11px;color:var(--acc2);border:1px solid rgba(138,63,252,.5);padding:3px 9px;border-radius:999px}
+.jobs{display:flex;flex-direction:column;gap:12px}
+.job{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.job h3{font-size:16px;font-weight:600}
+.job .jcat{color:var(--acc2);font-size:12.5px}
+.job p{color:var(--mut);font-size:13.5px;margin-top:4px;max-width:640px;line-height:1.55}
+.job .jprice{margin-left:auto;text-align:right}
+.job .jprice b{font-family:'Fira Code';font-size:18px}
+.job .jprice span{display:block;color:var(--mut);font-size:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px}
+.panel h2{font-size:21px;font-weight:600;margin-bottom:6px}
+.panel .sub{color:var(--mut);font-size:14px;margin-bottom:18px}
+form .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){form .row{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:13px;color:var(--mut)}
+.field input,.field select,.field textarea{background:var(--bg2);border:1px solid var(--line);color:#fff;border-radius:12px;
+  padding:11px 14px;font-family:'Prompt';font-size:14.5px;outline:none;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--acc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);color:#8EF0B3;border-radius:12px;padding:10px 14px;font-size:13.5px;margin-top:12px;display:none}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:28px 0 40px;color:var(--mut);font-size:13px}
+.modal{position:fixed;inset:0;background:rgba(5,3,10,.72);backdrop-filter:blur(6px);display:none;place-items:center;z-index:100;padding:18px}
+.modal.open{display:grid}
+.mbox{background:var(--card2);border:1px solid var(--line);border-radius:22px;max-width:520px;width:100%;padding:26px;max-height:88vh;overflow:auto}
+.mbox .rev{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:13.5px}
+.mbox .rev b{font-size:13px}
+.mbox .rev p{color:var(--mut);margin-top:3px;line-height:1.5}
+.x{float:right;background:none;border:none;color:var(--mut);font-size:22px;cursor:pointer;line-height:1}
+.empty{color:var(--mut);text-align:center;padding:34px 0;font-size:14.5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hbar">
+    <a class="logo" href="#"><span class="pi">π</span><span>Buys<small>BUYS.PI · PI FREELANCE MARKETPLACE</small></span></a>
+    <nav>
+      <a href="#cats">หมวดงาน</a><a href="#freelancers">ฟรีแลนซ์</a><a href="#jobs">ประกาศงาน</a><a href="#join">ร่วมเป็นฟรีแลนซ์</a>
+    </nav>
+    <a class="btn primary sm" href="#post" style="margin-left:8px">+ ลงประกาศจ้างงาน</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <span class="kicker">● ตลาดจ้างงานของชุมชน Pi โดยเฉพาะ</span>
+    <h1>จ้างฟรีแลนซ์ชาว Pi<br>งานดี <em>จ่ายด้วย Pi ได้</em></h1>
+    <p>รวมฟรีแลนซ์และผู้เชี่ยวชาญจากชุมชน Pi Network กว่า 200,000 คน ค้นหา เปรียบเทียบรีวิว และจ้างงานอย่างมั่นใจ</p>
+    <div class="search">
+      <input id="q" type="text" placeholder="ค้นหางานหรือฟรีแลนซ์ เช่น ตัดต่อวิดีโอ, โลโก้, ทำเว็บ…">
+      <select id="qcat"><option value="">ทุกหมวดงาน</option></select>
+      <button class="btn acc" onclick="doSearch()">ค้นหา</button>
+    </div>
+    <div class="stats">
+      <div><b>200,000+</b><span>ฟรีแลนซ์ในชุมชน</span></div>
+      <div><b>300+</b><span>หมวดบริการ</span></div>
+      <div><b>4.9/5</b><span>คะแนนรีวิวเฉลี่ย</span></div>
+      <div><b>100%</b><span>รองรับการจ่ายด้วย Pi</span></div>
+    </div>
+  </div>
+
+  <section id="cats">
+    <div class="sec-head"><h2>หมวดงานยอดนิยม</h2><span>แตะเพื่อกรองฟรีแลนซ์ตามหมวด</span></div>
+    <div class="cats" id="catGrid"></div>
+  </section>
+
+  <section id="freelancers">
+    <div class="sec-head"><h2>ฟรีแลนซ์แนะนำ</h2><span id="fcount"></span></div>
+    <div class="grid" id="fgrid"></div>
+    <div class="empty" id="fempty" style="display:none">ไม่พบฟรีแลนซ์ที่ตรงกับคำค้น ลองเปลี่ยนหมวดหรือคำค้นดูครับ</div>
+  </section>
+
+  <section id="jobs">
+    <div class="sec-head"><h2>ประกาศงานล่าสุด</h2><span>งานที่ผู้ว่าจ้างในชุมชนกำลังเปิดรับ</span></div>
+    <div class="jobs" id="jobList"></div>
+  </section>
+
+  <section id="post">
+    <div class="cols">
+      <div class="panel">
+        <h2>ลงประกาศจ้างงาน</h2>
+        <p class="sub">บอกงานที่ต้องการ ฟรีแลนซ์ชาว Pi จะติดต่อกลับพร้อมใบเสนอราคา</p>
+        <form id="jobForm">
+          <div class="field"><label>ชื่องาน</label><input required id="jTitle" placeholder="เช่น ตัดต่อวิดีโอสินค้า 60 วินาที"></div>
+          <div class="row">
+            <div class="field"><label>หมวดงาน</label><select id="jCat"></select></div>
+            <div class="field"><label>งบประมาณ (บาท)</label><input required id="jBudget" type="number" min="0" placeholder="เช่น 1500"></div>
+          </div>
+          <div class="field"><label>รายละเอียดงาน</label><textarea id="jDesc" rows="3" placeholder="อธิบายงาน สไตล์ที่อยากได้ และกำหนดส่ง"></textarea></div>
+          <button class="btn acc" type="submit">ลงประกาศ</button>
+          <div class="ok" id="jobOk">ลงประกาศเรียบร้อย ประกาศของคุณแสดงในรายการด้านบนแล้ว</div>
+        </form>
+      </div>
+      <div class="panel" id="join">
+        <h2>สมัครเป็นฟรีแลนซ์</h2>
+        <p class="sub">สร้างโปรไฟล์รับงานจากชุมชน Pi ตั้งราคาเอง รับจ่ายเป็นบาทหรือ Pi ก็ได้</p>
+        <form id="joinForm">
+          <div class="field"><label>ชื่อที่ใช้แสดง</label><input required id="aName" placeholder="เช่น น้องมายด์ ตัดต่อวิดีโอ"></div>
+          <div class="row">
+            <div class="field"><label>หมวดงานหลัก</label><select id="aCat"></select></div>
+            <div class="field"><label>ราคาเริ่มต้น (บาท)</label><input required id="aPrice" type="number" min="0" placeholder="เช่น 800"></div>
+          </div>
+          <div class="field"><label>แนะนำตัว / ผลงานเด่น</label><textarea id="aDesc" rows="3" placeholder="ประสบการณ์ สไตล์งาน และผลงานที่ผ่านมา"></textarea></div>
+          <button class="btn primary" type="submit">สร้างโปรไฟล์</button>
+          <div class="ok" id="joinOk">สร้างโปรไฟล์เรียบร้อย การ์ดของคุณแสดงในส่วนฟรีแลนซ์แนะนำแล้ว</div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div style="display:flex;gap:14px;align-items:center;margin-bottom:8px">
+      <span class="logo" style="font-size:18px"><span class="pi" style="width:30px;height:30px;font-size:16px">π</span>Buys</span>
+    </div>
+    ตลาดฟรีแลนซ์สำหรับชุมชน Pi Network — เวอร์ชันเริ่มต้น (MVP): ข้อมูลฟรีแลนซ์บางส่วนเป็นข้อมูลตัวอย่าง ฟอร์มลงประกาศและสมัครฟรีแลนซ์บันทึกในเบราว์เซอร์ของผู้เข้าชม ระบบสมาชิก การชำระเงินด้วย Pi และแชต จะเชื่อมต่อในเฟสถัดไป
+  </footer>
+</div>
+
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script>
+const CATS=[
+ {id:'ai',ic:'🤖',name:'ผู้เชี่ยวชาญ AI',sub:'แชตบอต · ภาพ AI · ระบบอัตโนมัติ'},
+ {id:'mkt',ic:'📣',name:'โฆษณาและการตลาด',sub:'ยิงแอด · คอนเทนต์ · SEO'},
+ {id:'design',ic:'🎨',name:'ออกแบบและกราฟิก',sub:'โลโก้ · แบนเนอร์ · แพ็กเกจ'},
+ {id:'web',ic:'💻',name:'ทำเว็บไซต์และแอป',sub:'เว็บขายของ · แอป · ระบบหลังบ้าน'},
+ {id:'video',ic:'🎬',name:'ภาพ เสียงและโปรดักชัน',sub:'ถ่ายสินค้า · ตัดต่อ · พากย์เสียง'},
+ {id:'write',ic:'✍️',name:'งานเขียนและแปลภาษา',sub:'แคปชั่น · บทความ · แปลจีน/อังกฤษ'},
+ {id:'biz',ic:'📊',name:'บัญชีและที่ปรึกษา',sub:'บัญชี · ภาษี · วางแผนธุรกิจ'},
+ {id:'life',ic:'🌿',name:'ไลฟ์สไตล์',sub:'แต่งหน้า · ถ่ายภาพ · ดูดวง'},
+ {id:'music',ic:'🎵',name:'ดนตรีและเสียง',sub:'เพลงโฆษณา · มิกซ์เสียง'},
+ {id:'tutor',ic:'📚',name:'เรียนพิเศษ',sub:'ภาษา · คณิต · สอบเข้า'},
+ {id:'tech',ic:'🔧',name:'ช่างและงานบ้าน',sub:'ไฟฟ้า · ประปา · ซ่อมแซม'},
+ {id:'part',ic:'🧑‍💼',name:'งานพาร์ทไทม์',sub:'แอดมิน · แพ็กของ · คีย์ข้อมูล'},
+];
+const AVA=['linear-gradient(135deg,#8A3FFC,#5B21B6)','linear-gradient(135deg,#F778BA,#B83280)','linear-gradient(135deg,#22C55E,#15803D)','linear-gradient(135deg,#F5B544,#D97706)','linear-gradient(135deg,#58A6FF,#1D4ED8)','linear-gradient(135deg,#F97316,#C2410C)'];
+let FREEL=[
+ {name:'มายด์ ครีเอทีฟ',cat:'video',role:'ตัดต่อวิดีโอสินค้า / Reels / TikTok',desc:'ตัดต่อวิดีโอขายของสไตล์ไวรัล เน้นฮุก 3 วิแรก งานด่วนส่งใน 24 ชม.',rate:4.9,jobs:312,price:900},
+ {name:'โทนี่ กราฟิก',cat:'design',role:'โลโก้และภาพปกสินค้า',desc:'ออกแบบภาพปกแอดและโลโก้ร้านค้าออนไลน์ ไฟล์พร้อมใช้ทุกขนาด',rate:4.8,jobs:198,price:590},
+ {name:'Pi Dev Studio',cat:'web',role:'ทำเว็บขายของและระบบร้านค้า',desc:'ทีมพัฒนาเว็บร้านค้าพร้อมระบบชำระเงิน ดูแลหลังส่งงาน 30 วัน',rate:5.0,jobs:87,price:4900},
+ {name:'ครูหลิน ภาษาจีน',cat:'write',role:'แปลจีน–ไทย งานนำเข้าสินค้า',desc:'แปลเอกสาร 1688 และคุยซัพพลายเออร์จีนแทน เหมาะกับผู้นำเข้าสินค้า',rate:4.9,jobs:421,price:350},
+ {name:'แอดโหด โหมดประหยัด',cat:'mkt',role:'ที่ปรึกษายิงแอด Facebook',desc:'วิเคราะห์แคมเปญ วางโครงสร้างเทสต์สินค้า คุม CPR ตามงบของร้าน',rate:4.7,jobs:156,price:1500},
+ {name:'น้องพราว เสียงใส',cat:'music',role:'พากย์เสียงโฆษณา ไทย/อังกฤษ',desc:'เสียงพากย์โฆษณาสินค้าโทนสดใส บันทึกสตูดิโอ ส่งไฟล์ WAV+MP3',rate:4.9,jobs:264,price:700},
+ {name:'AI ช่างคิด',cat:'ai',role:'วางระบบ AI ให้ร้านค้าออนไลน์',desc:'ตั้งค่าแชตบอตตอบลูกค้าและระบบสรุปออเดอร์อัตโนมัติให้ร้านค้า',rate:4.8,jobs:64,price:2500},
+ {name:'บัญชีบ้าน ๆ',cat:'biz',role:'บัญชีและภาษีร้านค้าออนไลน์',desc:'ทำบัญชีรายเดือน ยื่นภาษี และวางระบบเอกสารให้ร้านขายออนไลน์',rate:4.9,jobs:233,price:1200},
+];
+let JOBS=[
+ {title:'ต้องการคนถ่าย+ตัดคลิปสินค้าเครื่องครัว สไตล์ TikTok',cat:'video',budget:2500,desc:'สินค้าเครื่องครัว 1 ชิ้น ต้องการคลิปแนวตั้ง 60 วิ เน้นสาธิตการใช้งานจริง ส่งงานภายใน 3 วัน'},
+ {title:'ออกแบบโลโก้ร้านขายอุปกรณ์ตกปลา',cat:'design',budget:1200,desc:'อยากได้โลโก้โทนเท่ ดูสปอร์ต ใช้ได้ทั้งบนเพจและพิมพ์สติกเกอร์ติดกล่อง'},
+ {title:'แปลแคตตาล็อกสินค้าจากจีนเป็นไทย 20 หน้า',cat:'write',budget:1800,desc:'แคตตาล็อก PDF ภาษาจีน ต้องการไฟล์ไทยที่แก้ข้อความได้ ส่งภายใน 5 วัน'},
+];
+let activeCat='';
+const catName=id=>(CATS.find(c=>c.id===id)||{}).name||id;
+const fmt=n=>Number(n).toLocaleString('th-TH');
+
+function renderCats(){
+  document.getElementById('catGrid').innerHTML=CATS.map(c=>
+   `<div class="cat ${activeCat===c.id?'on':''}" onclick="pickCat('${c.id}')">
+      <div class="ic">${c.ic}</div><h3>${c.name}</h3><p>${c.sub}</p></div>`).join('');
+  const opts=CATS.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  document.getElementById('qcat').innerHTML='<option value="">ทุกหมวดงาน</option>'+opts;
+  document.getElementById('jCat').innerHTML=opts;
+  document.getElementById('aCat').innerHTML=opts;
+}
+function stars(r){const f=Math.round(r);return '★★★★★'.slice(0,f)+'☆☆☆☆☆'.slice(0,5-f)}
+function renderFreel(){
+  const q=(document.getElementById('q').value||'').trim().toLowerCase();
+  const qc=document.getElementById('qcat').value;
+  const list=FREEL.filter(f=>{
+    if(activeCat&&f.cat!==activeCat)return false;
+    if(qc&&f.cat!==qc)return false;
+    if(q&&!(f.name+' '+f.role+' '+f.desc+' '+catName(f.cat)).toLowerCase().includes(q))return false;
+    return true;});
+  document.getElementById('fcount').textContent='แสดง '+list.length+' คน';
+  document.getElementById('fempty').style.display=list.length?'none':'block';
+  document.getElementById('fgrid').innerHTML=list.map(f=>{
+    const i=FREEL.indexOf(f);
+    return `<div class="fcard">
+      <div class="top"><div class="ava" style="background:${AVA[i%AVA.length]}">${f.name.trim()[0]}</div>
+      <div><h3>${f.name}</h3><div class="role">${catName(f.cat)}</div></div></div>
+      <div style="font-size:13.5px;font-weight:500">${f.role}</div>
+      <p class="desc">${f.desc}</p>
+      <div class="meta"><span class="stars">${stars(f.rate)}</span><span><b>${f.rate}</b> คะแนน</span><span>งานสำเร็จ <b>${f.jobs}</b></span></div>
+      <div class="price"><span>เริ่มต้น</span><b>฿${fmt(f.price)}</b><span class="pitag">π จ่ายด้วย Pi ได้</span></div>
+      <button class="btn sm" onclick="openProfile(${i})">ดูโปรไฟล์</button>
+    </div>`}).join('');
+}
+function renderJobs(){
+  document.getElementById('jobList').innerHTML=JOBS.map(j=>
+   `<div class="job"><div><h3>${j.title}</h3><div class="jcat">${catName(j.cat)}</div><p>${j.desc||''}</p></div>
+    <div class="jprice"><b>฿${fmt(j.budget)}</b><span>งบประมาณ</span>
+    <button class="btn sm acc" style="margin-top:8px" onclick="alert('ฟีเจอร์ส่งใบเสนอราคาจะเปิดพร้อมระบบสมาชิกในเฟสถัดไป')">ส่งใบเสนอราคา</button></div></div>`).join('');
+}
+function pickCat(id){activeCat=(activeCat===id?'':id);renderCats();renderFreel();document.getElementById('freelancers').scrollIntoView({behavior:'smooth'})}
+function doSearch(){activeCat='';renderCats();renderFreel();document.getElementById('freelancers').scrollIntoView({behavior:'smooth'})}
+function openProfile(i){
+  const f=FREEL[i];
+  document.getElementById('mbox').innerHTML=`
+   <button class="x" onclick="closeModal()">×</button>
+   <div class="top" style="display:flex;gap:12px;align-items:center">
+     <div class="ava" style="background:${AVA[i%AVA.length]};width:60px;height:60px;border-radius:18px;display:grid;place-items:center;font-size:28px">${f.name.trim()[0]}</div>
+     <div><h3 style="font-size:19px;font-weight:600">${f.name}</h3><div class="role" style="color:var(--acc2);font-size:13px">${catName(f.cat)}</div></div></div>
+   <p style="font-weight:500;margin-top:14px">${f.role}</p>
+   <p style="color:var(--mut);font-size:14px;line-height:1.6;margin-top:6px">${f.desc}</p>
+   <div class="meta" style="margin-top:12px"><span class="stars">${stars(f.rate)}</span><span><b>${f.rate}</b> คะแนน</span><span>งานสำเร็จ <b>${f.jobs}</b> งาน</span></div>
+   <div class="price" style="margin-top:14px"><span>ราคาเริ่มต้น</span><b>฿${fmt(f.price)}</b><span class="pitag">π จ่ายด้วย Pi ได้</span></div>
+   <h4 style="margin-top:20px;font-size:15px">รีวิวจากผู้จ้าง</h4>
+   <div class="rev"><b>ผู้ใช้ Pi · กรุงเทพฯ</b><span class="stars" style="margin-left:8px">★★★★★</span><p>งานเร็ว สื่อสารดี ส่งตรงเวลา แก้ไขให้ตามบรีฟทุกจุด</p></div>
+   <div class="rev"><b>ผู้ใช้ Pi · เชียงใหม่</b><span class="stars" style="margin-left:8px">★★★★★</span><p>คุณภาพเกินราคา จ่ายด้วย Pi สะดวกมาก จะจ้างซ้ำแน่นอน</p></div>
+   <button class="btn acc" style="margin-top:18px;width:100%;justify-content:center" onclick="closeModal();document.getElementById('post').scrollIntoView({behavior:'smooth'})">จ้างงานคนนี้</button>`;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+document.getElementById('q').addEventListener('input',()=>renderFreel());
+document.getElementById('qcat').addEventListener('change',()=>renderFreel());
+
+function loadSaved(){
+  try{
+    const j=JSON.parse(localStorage.getItem('piwork_jobs')||'[]'); JOBS=[...j,...JOBS];
+    const f=JSON.parse(localStorage.getItem('piwork_freel')||'[]'); FREEL=[...f,...FREEL];
+  }catch(e){}
+}
+function save(key,val){try{localStorage.setItem(key,JSON.stringify(val))}catch(e){}}
+document.getElementById('jobForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const job={title:jTitle.value,cat:jCat.value,budget:Number(jBudget.value)||0,desc:jDesc.value};
+  JOBS.unshift(job);
+  const saved=JSON.parse(localStorage.getItem('piwork_jobs')||'[]'); saved.unshift(job); save('piwork_jobs',saved);
+  renderJobs(); jobOk.style.display='block'; e.target.reset();
+  document.getElementById('jobs').scrollIntoView({behavior:'smooth'});
+});
+document.getElementById('joinForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const f={name:aName.value,cat:aCat.value,role:catName(aCat.value),desc:aDesc.value||'ฟรีแลนซ์ใหม่ในชุมชน Pi',rate:5.0,jobs:0,price:Number(aPrice.value)||0};
+  FREEL.unshift(f);
+  const saved=JSON.parse(localStorage.getItem('piwork_freel')||'[]'); saved.unshift(f); save('piwork_freel',saved);
+  renderFreel(); joinOk.style.display='block'; e.target.reset();
+  document.getElementById('freelancers').scrollIntoView({behavior:'smooth'});
+});
+loadSaved(); renderCats(); renderFreel(); renderJobs();
+</script>
+</body>
+</html>
