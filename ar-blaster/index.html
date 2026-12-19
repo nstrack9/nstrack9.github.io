@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<title>AR Blaster — เกมยิงเพื่อนในพื้นที่จริง v1</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0b0f14;--panel:#141c26;--panel2:#1b2635;--line:#2b3a4d;--text:#f4f7fb;--muted:#9fb0c3;--orange:#ff7a1a;--yellow:#ffd21f;--green:#22c55e;--red:#ff3348;--blue:#2f8cff}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif;overscroll-behavior:none}
+button,input{font:inherit}
+button{cursor:pointer}
+.screen{display:none;min-height:100dvh}
+.screen.active{display:block}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+.logo{font-size:42px;line-height:.95;font-weight:950;letter-spacing:-.5px;text-transform:uppercase}
+.logo span{color:var(--orange)}
+.sub{color:var(--muted);margin:8px 0 18px;line-height:1.5}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:16px;margin:14px 0;box-shadow:0 14px 40px #0008}
+label{font-weight:800;display:block;margin:0 0 8px}
+input[type=text]{width:100%;padding:15px;border-radius:14px;border:1px solid var(--line);background:#0d141e;color:var(--text);font-size:18px;outline:none}
+input[type=text]:focus{border-color:var(--orange)}
+.colors{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.colorBtn{border:3px solid transparent;border-radius:16px;padding:12px 4px;color:#111;font-weight:950;min-height:74px}
+.colorBtn small{display:block;font-weight:700;margin-top:3px}
+.colorBtn.sel{border-color:#fff;box-shadow:0 0 0 3px #000,0 0 22px #fff6;transform:translateY(-2px)}
+.btn{width:100%;border:0;border-radius:16px;padding:17px 14px;font-size:19px;font-weight:950;margin:8px 0;background:#26364a;color:#fff}
+.btn.primary{background:linear-gradient(180deg,#ffa02e,#ff6a00);color:#191006;box-shadow:0 10px 28px #ff7a1a55}
+.btn.green{background:linear-gradient(180deg,#35e06f,#16a34a);color:#04150a}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.codeInput{text-transform:uppercase;text-align:center;letter-spacing:8px;font-weight:950;font-size:28px!important}
+.warn{border:1px solid #8a5a12;background:#2a1d08;color:#ffd58a;border-radius:16px;padding:13px 15px;line-height:1.55;font-size:14px}
+.how{color:var(--muted);line-height:1.65;padding-left:22px;margin:8px 0}
+.how b{color:var(--text)}
+.bigCode{font-size:58px;font-weight:950;letter-spacing:10px;text-align:center;color:var(--yellow);margin:4px 0 2px}
+.center{text-align:center}.muted{color:var(--muted)}
+.player{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:16px;margin:9px 0;background:#0f1722}
+.dot{width:34px;height:34px;border-radius:50%;border:3px solid #fff;flex:0 0 auto}
+.player .nm{font-weight:900;font-size:18px}.player .meta{color:var(--muted);font-size:13px}
+.pill{margin-left:auto;padding:6px 10px;border-radius:999px;background:#26364a;font-size:13px;font-weight:900;white-space:nowrap}
+.pill.ready{background:#14532d;color:#86efac}
+#preview{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:#05080c;display:none;border:1px solid var(--line)}
+.status{min-height:24px;text-align:center;color:var(--yellow);font-weight:800;margin:8px 0}
+.rank{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:#0f1722;border:1px solid var(--line);margin:9px 0}
+.rank .pos{font-size:26px;font-weight:950;width:38px;text-align:center}
+
+/* Game */
+#gameScreen{position:fixed;inset:0;overflow:hidden;background:#000}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1);transition:transform .16s ease}
+#cam.aiming{transform:scale(1.38)}
+#fallback{position:absolute;inset:0;display:none;background:linear-gradient(180deg,#87b7d9 0 42%,#5f7d4f 42% 72%,#3d3d3d 72%);align-items:center;justify-content:center;text-align:center;padding:30px;color:#fff;font-weight:900;text-shadow:0 2px 12px #000}
+#fallback:before{content:"";position:absolute;left:8%;right:8%;top:34%;height:24%;border-radius:28px;background:linear-gradient(180deg,#d7dde5,#778391);box-shadow:inset 0 -28px 0 #222}
+#fallback span{position:relative;z-index:1;margin-top:34vh}
+.vignette{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px #000c}
+#damageFlash{position:absolute;inset:0;background:radial-gradient(transparent 35%,#ff001acc);opacity:0;pointer-events:none;transition:opacity .12s}
+.hudTop{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+.hudBox{background:#000a;border:1px solid #fff3;border-radius:14px;padding:9px 12px;backdrop-filter:blur(6px);font-weight:950}
+#timer{font-size:24px;color:var(--yellow)}
+#scoreBox{text-align:right}#scoreBox small{display:block;color:#cbd5e1}
+#hpWrap{position:absolute;left:12px;top:23%;width:18px;height:34%;background:#000a;border:1px solid #fff5;border-radius:999px;overflow:hidden;display:flex;align-items:flex-end}
+#hpBar{width:100%;height:100%;background:linear-gradient(0deg,#16a34a,#7CFC00);transition:height .25s}
+#hpText{position:absolute;left:8px;top:calc(23% - 34px);font-weight:950;text-shadow:0 2px 8px #000}
+#crosshair{position:absolute;left:50%;top:46%;width:74px;height:74px;transform:translate(-50%,-50%);pointer-events:none;transition:width .15s,height .15s}
+#crosshair.aiming{width:48px;height:48px}
+#crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff;box-shadow:0 0 6px #000}
+#crosshair:before{left:50%;top:0;width:3px;height:100%;transform:translateX(-50%);clip-path:polygon(0 0,100% 0,100% 36%,0 36%,0 64%,100% 64%,100% 100%,0 100%)}
+#crosshair:after{top:50%;left:0;height:3px;width:100%;transform:translateY(-50%);clip-path:polygon(0 0,36% 0,36% 100%,0 100%,64% 0,100% 0,100% 100%,64% 100%)}
+#crossRing{position:absolute;inset:18%;border:3px solid #fff;border-radius:50%;box-shadow:0 0 8px #000,inset 0 0 8px #000}
+#targetLabel{position:absolute;left:50%;top:calc(46% + 52px);transform:translateX(-50%);background:#000b;border-radius:999px;padding:7px 13px;font-weight:950;display:none;white-space:nowrap}
+#hitMarker{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(45deg) scale(.6);font-size:54px;font-weight:950;color:#fff;text-shadow:0 0 12px #f00;opacity:0;pointer-events:none}
+#hitMarker.pop{animation:hitpop .28s ease}
+@keyframes hitpop{0%{opacity:1;transform:translate(-50%,-50%) rotate(45deg) scale(1.25)}100%{opacity:0;transform:translate(-50%,-50%) rotate(45deg) scale(.7)}}
+#feed{position:absolute;left:12px;bottom:calc(178px + env(safe-area-inset-bottom));max-width:72%;font-weight:900;text-shadow:0 2px 8px #000;pointer-events:none;line-height:1.45}
+#gun{position:absolute;left:50%;bottom:calc(72px + env(safe-area-inset-bottom));width:min(46vw,250px);transform:translateX(-38%);filter:drop-shadow(0 18px 18px #000c);pointer-events:none;transition:transform .07s}
+#gun.recoil{transform:translateX(-38%) translateY(16px) rotate(-3deg)}
+#muzzle{position:absolute;left:50%;top:39%;width:90px;height:90px;transform:translate(-50%,-50%);background:radial-gradient(circle,#fff 0 8%,#ffd21f 18%,#ff7a1a 42%,transparent 68%);opacity:0;pointer-events:none}
+#muzzle.flash{animation:flash .09s ease}
+@keyframes flash{0%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}100%{opacity:0;transform:translate(-50%,-50%) scale(.7)}}
+.controls{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;padding:0 16px;gap:14px}
+.ctl{border:2px solid #fff8;color:#fff;background:#0009;backdrop-filter:blur(6px);font-weight:950;user-select:none;touch-action:none}
+#aimBtn{width:104px;height:104px;border-radius:50%;font-size:20px}
+#aimBtn.on{background:#ffd21fcc;color:#111}
+#fireBtn{width:132px;height:132px;border-radius:50%;font-size:27px;background:#c2410ccc}
+#fireBtn:active{transform:scale(.95)}
+#ammoBox{position:absolute;right:14px;bottom:calc(164px + env(safe-area-inset-bottom));text-align:right;font-weight:950;text-shadow:0 2px 9px #000}
+#ammo{font-size:42px;line-height:1}#reloadBtn{margin-top:7px;border:1px solid #fff7;background:#000a;color:#fff;border-radius:999px;padding:9px 14px;font-weight:950}
+#countdown{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:120px;font-weight:950;text-shadow:0 8px 40px #000;background:#0005;z-index:5}
+#deadOverlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:#450a0a99;text-align:center;padding:24px;z-index:4}
+#deadOverlay h2{font-size:44px;margin:0}
+.smallBtn{position:absolute;top:calc(76px + env(safe-area-inset-top));right:10px;z-index:6;border:1px solid #fff6;background:#000a;color:#fff;border-radius:999px;padding:8px 12px;font-weight:900}
+.practiceTarget{position:absolute;width:92px;height:92px;border-radius:50%;border:6px solid #fff;box-shadow:0 10px 30px #000a,inset 0 0 0 18px #0003;display:flex;align-items:center;justify-content:center;font-weight:950;color:#111;text-align:center;transform:translate(-50%,-50%);z-index:2}
+@media (min-width:700px){#gun{width:270px}.logo{font-size:54px}}
+</style>
+</head>
+<body>
+
+<section id="homeScreen" class="screen active">
+ <div class="wrap">
+  <div class="logo">AR <span>Blaster</span></div>
+  <div class="sub">ต้นแบบ v1 — ถือมือถือเป็นปืน เล่นกับเพื่อน 2–4 คนในพื้นที่จริง กล้องจะจับ <b>สีประจำตัว</b> ของผู้เล่นที่อยู่กลางเป้าเล็ง</div>
+
+  <div class="card">
+   <label for="nameInput">ชื่อผู้เล่น</label>
+   <input id="nameInput" type="text" maxlength="16" placeholder="เช่น เฮีย / เป้ / หลุยส์" autocomplete="off">
+   <div style="height:16px"></div>
+   <label>เลือกสีประจำตัว แล้วใส่เสื้อ หมวก หรือผ้าคาดแขนสีนั้น</label>
+   <div class="colors" id="colorPicker"></div>
+   <p class="muted" style="line-height:1.55;margin-bottom:0">สำคัญ: แต่ละคนต้องใช้สีไม่ซ้ำกัน และสีต้องชัด ๆ ไม่ใช่ลายเล็ก ๆ กล้องถึงจะรู้ว่ายิงโดนใคร</p>
+  </div>
+
+  <button class="btn primary" id="createBtn">สร้างห้องเล่นกับเพื่อน</button>
+
+  <div class="card">
+   <label for="joinCode">เข้าห้องเพื่อน ใส่รหัส 4 ตัว</label>
+   <input id="joinCode" class="codeInput" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters">
+   <button class="btn green" id="joinBtn">เข้าห้อง</button>
+  </div>
+
+  <button class="btn ghost" id="practiceBtn">ซ้อมยิงเป้าคนเดียวก่อน</button>
+  <div class="status" id="homeStatus"></div>
+
+  <div class="warn">⚠️ เล่นเฉพาะในพื้นที่ปิดหรือพื้นที่ส่วนตัวที่ปลอดภัย มองทางเดินตลอด ไม่วิ่งโดยจ้องจออย่างเดียว และหยุดเล่นทันทีถ้ามีคนนอกเกมเข้ามาในพื้นที่</div>
+
+  <div class="card">
+   <b>วิธีเล่นสั้น ๆ</b>
+   <ol class="how">
+    <li>หัวห้องสร้างห้อง แล้วส่งลิงก์หรือรหัสให้เพื่อนอีก 1–3 คน</li>
+    <li>ทุกคนเลือกสีไม่ซ้ำกัน ใส่สีนั้นจริง ๆ แล้วกดพร้อม</li>
+    <li>หัวห้องกดเริ่มเกม ทุกคนอนุญาตใช้กล้องหลัง</li>
+    <li>หันมือถือให้เพื่อนอยู่กลางเป้า กดค้าง <b>AIM</b> เพื่อซูม แล้วกด <b>FIRE</b></li>
+    <li>HP 500 กระสุน 17 นัด ยิงโดนได้คะแนน คนสุดท้ายที่เหลืออยู่ชนะ</li>
+   </ol>
+  </div>
+ </div>
+</section>
+
+<section id="lobbyScreen" class="screen">
+ <div class="wrap">
+  <div class="logo" style="font-size:34px">ห้อง <span>Free For All</span></div>
+  <div class="card center">
+   <div class="muted">รหัสห้อง</div>
+   <div class="bigCode" id="roomCode">----</div>
+   <div class="row">
+    <button class="btn ghost" id="copyBtn">คัดลอกลิงก์เชิญ</button>
+    <button class="btn ghost" id="shareBtn">ส่งให้เพื่อน</button>
+   </div>
+  </div>
+
+  <div class="card">
+   <b id="playerCount">ผู้เล่น 1/4</b>
+   <div id="playerList"></div>
+   <p class="muted">เช็กว่าทุกคนใส่สีประจำตัวชัด และอยู่ในพื้นที่เดียวกันก่อนเริ่ม</p>
+  </div>
+
+  <div class="card">
+   <button class="btn ghost" id="camTestBtn">เปิดกล้องทดสอบ</button>
+   <video id="preview" playsinline muted></video>
+   <button class="btn green" id="readyBtn">พร้อมเล่น</button>
+   <button class="btn primary" id="startBtn" style="display:none">เริ่มเกม</button>
+   <button class="btn ghost" id="leaveBtn">ออกจากห้อง</button>
+   <div class="status" id="lobbyStatus"></div>
+  </div>
+ </div>
+</section>
+
+<section id="gameScreen" class="screen">
+ <video id="cam" playsinline muted></video>
+ <div id="fallback"><span>กล้องยังไม่เปิด<br>กดปุ่มเปิดกล้องด้านบน</span></div>
+ <div class="vignette"></div><div id="damageFlash"></div>
+ <div id="practiceLayer"></div>
+
+ <div class="hudTop">
+  <div class="hudBox" id="modeBox">FREE FOR ALL</div>
+  <div class="hudBox" id="timer">3:00</div>
+  <div class="hudBox" id="scoreBox"><small>คะแนน</small><span id="score">0</span></div>
+ </div>
+ <button class="smallBtn" id="camBtn">เปิดกล้อง</button>
+ <div id="hpText">HP 500</div><div id="hpWrap"><div id="hpBar"></div></div>
+ <div id="crosshair"><div id="crossRing"></div></div>
+ <div id="targetLabel"></div><div id="hitMarker">+</div><div id="muzzle"></div>
+ <div id="feed"></div>
+
+ <svg id="gun" viewBox="0 0 260 300" aria-hidden="true">
+  <defs><linearGradient id="metal" x1="0" x2="1"><stop offset="0" stop-color="#111827"/><stop offset=".48" stop-color="#4b5563"/><stop offset=".55" stop-color="#1f2937"/><stop offset="1" stop-color="#030712"/></linearGradient></defs>
+  <rect x="103" y="8" width="54" height="34" rx="8" fill="#ff7a1a"/>
+  <rect x="82" y="34" width="96" height="112" rx="16" fill="url(#metal)" stroke="#9ca3af" stroke-width="3"/>
+  <rect x="112" y="48" width="36" height="82" rx="8" fill="#0b0f14"/>
+  <circle cx="130" cy="66" r="9" fill="#ffd21f"/>
+  <path d="M70 132h122l-18 42H92z" fill="#111827" stroke="#6b7280" stroke-width="3"/>
+  <path d="M104 168h72l24 112c2 12-8 20-20 18l-48-8c-10-2-16-10-15-20z" fill="#1f2937" stroke="#6b7280" stroke-width="3"/>
+  <path d="M116 190l48 8M112 220l52 9M110 250l54 9" stroke="#4b5563" stroke-width="8" stroke-linecap="round"/>
+ </svg>
+
+ <div id="ammoBox"><div id="ammo">17</div><div>/ 17 นัด</div><button id="reloadBtn">รีโหลด</button></div>
+ <div class="controls">
+  <button class="ctl" id="aimBtn">AIM<br><small>กดค้าง</small></button>
+  <button class="ctl" id="fireBtn">FIRE</button>
+ </div>
+ <div id="countdown">3</div>
+ <div id="deadOverlay"><h2>โดนเก็บแล้ว</h2><p>รอเพื่อนเล่นจบ หรือรอหัวห้องเริ่มรอบใหม่</p></div>
+</section>
+
+<section id="endScreen" class="screen">
+ <div class="wrap">
+  <div class="logo" style="font-size:38px">จบเกม <span id="winnerText"></span></div>
+  <p class="sub" id="endSub"></p>
+  <div class="card"><div id="ranking"></div></div>
+  <button class="btn primary" id="rematchBtn" style="display:none">เล่นอีกครั้ง</button>
+  <button class="btn green" id="backLobbyBtn">กลับห้องรอ</button>
+  <button class="btn ghost" id="homeBtn">กลับหน้าแรก</button>
+  <div class="status" id="endStatus"></div>
+ </div>
+</section>
+
+<canvas id="scanCanvas" width="144" height="256" style="display:none"></canvas>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
