@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b0f14">
-<title>AR Blaster — เกมยิงเพื่อนในพื้นที่จริง v1.2.1</title>
+<title>AR Blaster — เกมยิงเพื่อนในพื้นที่จริง v1.2.2</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{--bg:#0b0f14;--panel:#141c26;--panel2:#1b2635;--line:#2b3a4d;--text:#f4f7fb;--muted:#9fb0c3;--orange:#ff7a1a;--yellow:#ffd21f;--green:#22c55e;--red:#ff3348;--blue:#2f8cff}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Thai",sans-serif;overscroll-behavior:none}
 button,input{font:inherit}
@@ -63,14 +63,17 @@ input[type=text]:focus{border-color:var(--orange)}
 #gameScreen{position:fixed;inset:0;overflow:hidden;background:#000}
 #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1);transition:transform .16s ease}
 #cam.aiming{transform:scale(1.38)}
-#fallback{position:absolute;inset:0;display:none;background:linear-gradient(180deg,#87b7d9 0 42%,#5f7d4f 42% 72%,#3d3d3d 72%);align-items:center;justify-content:center;text-align:center;padding:30px;color:#fff;font-weight:900;text-shadow:0 2px 12px #000}
-#fallback:before{content:"";position:absolute;left:8%;right:8%;top:34%;height:24%;border-radius:28px;background:linear-gradient(180deg,#d7dde5,#778391);box-shadow:inset 0 -28px 0 #222}
-#fallback span{position:relative;z-index:1;margin-top:34vh}
+#fallback{position:absolute;inset:0;display:none;background:linear-gradient(180deg,#16222f,#0a0f16);align-items:center;justify-content:center;text-align:center;padding:24px;color:#fff;z-index:4}
+.camCard{background:#101a26f2;border:1px solid #ffffff33;border-radius:22px;padding:24px 20px;max-width:340px;box-shadow:0 24px 60px #000c}
+.camCard h2{margin:0 0 8px;font-size:24px}
+.camCard p{color:#cbd5e1;line-height:1.6;margin:8px 0}
+#camBigBtn{width:100%;border:0;border-radius:16px;padding:17px;font-size:20px;font-weight:950;color:#fff;background:linear-gradient(135deg,#ff7a1a,#e11d48);margin-top:10px}
 .vignette{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px #000c}
 #damageFlash{position:absolute;inset:0;background:radial-gradient(transparent 35%,#ff001acc);opacity:0;pointer-events:none;transition:opacity .12s}
 .hudTop{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
-.hudBox{background:#000a;border:1px solid #fff3;border-radius:14px;padding:9px 12px;backdrop-filter:blur(6px);font-weight:950}
-#timer{font-size:24px;color:var(--yellow)}
+.hudBox{background:#000a;border:1px solid #fff3;border-radius:14px;padding:8px 11px;backdrop-filter:blur(6px);font-weight:950;font-size:14px;line-height:1.35}
+#modeBox{max-width:44%}
+#timer{font-size:22px;color:var(--yellow)}
 #scoreBox{text-align:right}#scoreBox small{display:block;color:#cbd5e1}
 #hpWrap{position:absolute;left:12px;top:23%;width:18px;height:34%;background:#000a;border:1px solid #fff5;border-radius:999px;overflow:hidden;display:flex;align-items:flex-end}
 #hpBar{width:100%;height:100%;background:linear-gradient(0deg,#16a34a,#7CFC00);transition:height .25s}
@@ -100,7 +103,7 @@ input[type=text]:focus{border-color:var(--orange)}
 #fireBtn{width:132px;height:132px;border-radius:50%;font-size:27px;background:#c2410ccc}
 #fireBtn:active{transform:scale(.95)}
 #ammoBox{position:absolute;right:14px;bottom:calc(164px + env(safe-area-inset-bottom));text-align:right;font-weight:950;text-shadow:0 2px 9px #000}
-#ammo{font-size:42px;line-height:1}#reloadBtn{margin-top:7px;border:1px solid #fff7;background:#000a;color:#fff;border-radius:999px;padding:9px 14px;font-weight:950}
+#ammo{font-size:38px;line-height:1}#reloadBtn{margin-top:7px;border:1px solid #fff7;background:#000a;color:#fff;border-radius:999px;padding:9px 14px;font-weight:950}
 #countdown{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:120px;font-weight:950;text-shadow:0 8px 40px #000;background:#0005;z-index:5}
 #deadOverlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:#450a0a99;text-align:center;padding:24px;z-index:4}
 #deadOverlay h2{font-size:44px;margin:0}
@@ -114,7 +117,7 @@ input[type=text]:focus{border-color:var(--orange)}
 <section id="homeScreen" class="screen active">
  <div class="wrap">
   <div class="logo">AR <span>Blaster</span></div>
-  <div class="sub">ต้นแบบ v1.2.1 จับเป้าง่ายขึ้น — ถือมือถือเป็นปืน เล่นกับเพื่อน 2–4 คนในพื้นที่จริง กล้องจะจับ <b>ตัวคน + สีประจำตัว</b> ของผู้เล่นที่อยู่กลางเป้าเล็ง</div>
+  <div class="sub">ต้นแบบ v1.2.2 จับเป้าง่ายขึ้น — ถือมือถือเป็นปืน เล่นกับเพื่อน 2–4 คนในพื้นที่จริง กล้องจะจับ <b>ตัวคน + สีประจำตัว</b> ของผู้เล่นที่อยู่กลางเป้าเล็ง</div>
 
   <div class="card">
    <label for="nameInput">ชื่อผู้เล่น</label>
@@ -197,7 +200,12 @@ input[type=text]:focus{border-color:var(--orange)}
 <section id="gameScreen" class="screen">
  <video id="cam" playsinline muted></video>
  <div id="scope"></div>
- <div id="fallback"><span>กล้องยังไม่เปิด<br>กดปุ่มเปิดกล้องด้านบน</span></div>
+ <div id="fallback"><div class="camCard">
+   <h2>กล้องยังไม่เปิด</h2>
+   <p id="fallbackMsg">เกมนี้ใช้กล้องหลังเล็งเพื่อน กดปุ่มด้านล่างแล้วกดอนุญาตกล้องครับ</p>
+   <button id="camBigBtn">เปิดกล้อง</button>
+   <p id="lineHint" style="display:none;color:#ffd21f;font-weight:900">เฮียเปิดจากใน LINE กล้องอาจถูกบล็อก ให้กดเมนู ⋯ มุมขวาบน แล้วเลือกเปิดใน Chrome/เบราว์เซอร์ครับ</p>
+  </div></div>
  <div class="vignette"></div><div id="damageFlash"></div>
  <div id="practiceLayer"></div>
 
@@ -240,7 +248,7 @@ input[type=text]:focus{border-color:var(--orange)}
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
-<script src="gun-data.js?v=121"></script>
-<script src="app.js?v=121"></script>
+<script src="gun-data.js?v=122"></script>
+<script src="app.js?v=122"></script>
 </body>
 </html>

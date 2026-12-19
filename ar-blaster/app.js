@@ -274,7 +274,9 @@ async function startCamera(showPreview){
   return true;
  }catch(e){
   $('fallback').style.display='flex';$('camBtn').textContent='เปิดกล้อง';
-  const msg='เปิดกล้องไม่ได้ — กดอนุญาตกล้องในเบราว์เซอร์ก่อนครับ';
+  const inLine=/Line\//i.test(navigator.userAgent);
+  const msg=inLine?'เปิดกล้องใน LINE ไม่ได้ — กดเมนู ⋯ มุมขวาบน แล้วเปิดใน Chrome ครับ':'เปิดกล้องไม่ได้ — กดอนุญาตกล้องในเบราว์เซอร์ก่อนครับ';
+  $('fallbackMsg').textContent=msg;$('lineHint').style.display=inLine?'block':'none';
   $('lobbyStatus').textContent=msg;$('homeStatus').textContent=msg;return false;
  }
 }
@@ -491,6 +493,8 @@ $('leaveBtn').onclick=leaveToHome;
 $('camTestBtn').onclick=()=>startCamera(true);
 $('calibBtn').onclick=calibrateColor;
 $('camBtn').onclick=()=>startCamera(false);
+$('camBigBtn').onclick=()=>startCamera(false);
+if(/Line\//i.test(navigator.userAgent)){$('homeStatus').textContent='⚠️ เปิดจากใน LINE กล้องอาจใช้ไม่ได้ แนะนำกดเมนู ⋯ แล้วเปิดใน Chrome ครับ';}
 $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(inviteUrl());$('lobbyStatus').textContent='คัดลอกลิงก์เชิญแล้ว ส่งให้เพื่อนได้เลย';}catch(e){prompt('คัดลอกลิงก์นี้ส่งให้เพื่อน',inviteUrl());}};
 $('shareBtn').onclick=async()=>{const data={title:'AR Blaster',text:'เข้าห้องเกม AR Blaster รหัส '+room.code,url:inviteUrl()};if(navigator.share)await navigator.share(data).catch(()=>{});else $('copyBtn').click();};
 $('reloadBtn').onclick=reload;
