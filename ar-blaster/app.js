@@ -14,7 +14,6 @@ const WEAPONS={
 };
 function myWeapon(){return WEAPONS[me.weapon]||WEAPONS.pistol;}
 function updateGun(){if(window.GUNS?.[me.weapon])$('gun').src=window.GUNS[me.weapon];$('gun').alt=WEAPONS[me.weapon]?.label||'ปืน';}
-updateGun();
 const PEER_PREFIX='ar-blaster-v1-';
 const MAX_PLAYERS=4, START_HP=500, MAG=17, GAME_MS=180000, PRACTICE_MS=90000;
 let me={id:'p'+Math.random().toString(36).slice(2,10),name:'',color:localStorage.getItem('arColor')||'red',ready:false,hp:START_HP,score:0,kills:0,alive:true,host:false,calib:null,weapon:localStorage.getItem('arWeapon')||'pistol'};
