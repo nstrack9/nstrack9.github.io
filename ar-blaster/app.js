@@ -494,6 +494,14 @@ $('camTestBtn').onclick=()=>startCamera(true);
 $('calibBtn').onclick=calibrateColor;
 $('camBtn').onclick=()=>startCamera(false);
 $('camBigBtn').onclick=()=>startCamera(false);
+/* idle gun sway: steadier while aiming */
+(function sway(ts){
+ const t=(ts||0)/1000,amp=aiming?1.2:4.5;
+ const g=$('gun');
+ g.style.setProperty('--swayX',(Math.sin(t*1.15)*amp).toFixed(1)+'px');
+ g.style.setProperty('--swayY',(Math.sin(t*1.7+1)*amp*.7).toFixed(1)+'px');
+ requestAnimationFrame(sway);
+})(0);
 if(/Line\//i.test(navigator.userAgent)){$('homeStatus').textContent='⚠️ เปิดจากใน LINE กล้องอาจใช้ไม่ได้ แนะนำกดเมนู ⋯ แล้วเปิดใน Chrome ครับ';}
 $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(inviteUrl());$('lobbyStatus').textContent='คัดลอกลิงก์เชิญแล้ว ส่งให้เพื่อนได้เลย';}catch(e){prompt('คัดลอกลิงก์นี้ส่งให้เพื่อน',inviteUrl());}};
 $('shareBtn').onclick=async()=>{const data={title:'AR Blaster',text:'เข้าห้องเกม AR Blaster รหัส '+room.code,url:inviteUrl()};if(navigator.share)await navigator.share(data).catch(()=>{});else $('copyBtn').click();};
