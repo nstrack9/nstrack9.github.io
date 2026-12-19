@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b0f14">
-<title>AR Blaster — เกมยิงเพื่อนในพื้นที่จริง v1</title>
+<title>AR Blaster — เกมยิงเพื่อนในพื้นที่จริง v1.1</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--bg:#0b0f14;--panel:#141c26;--panel2:#1b2635;--line:#2b3a4d;--text:#f4f7fb;--muted:#9fb0c3;--orange:#ff7a1a;--yellow:#ffd21f;--green:#22c55e;--red:#ff3348;--blue:#2f8cff}
@@ -74,9 +74,11 @@ input[type=text]:focus{border-color:var(--orange)}
 #hitMarker.pop{animation:hitpop .28s ease}
 @keyframes hitpop{0%{opacity:1;transform:translate(-50%,-50%) rotate(45deg) scale(1.25)}100%{opacity:0;transform:translate(-50%,-50%) rotate(45deg) scale(.7)}}
 #feed{position:absolute;left:12px;bottom:calc(178px + env(safe-area-inset-bottom));max-width:72%;font-weight:900;text-shadow:0 2px 8px #000;pointer-events:none;line-height:1.45}
-#gun{position:absolute;left:50%;bottom:calc(72px + env(safe-area-inset-bottom));width:min(46vw,250px);transform:translateX(-38%);filter:drop-shadow(0 18px 18px #000c);pointer-events:none;transition:transform .07s}
-#gun.recoil{transform:translateX(-38%) translateY(16px) rotate(-3deg)}
-#muzzle{position:absolute;left:50%;top:39%;width:90px;height:90px;transform:translate(-50%,-50%);background:radial-gradient(circle,#fff 0 8%,#ffd21f 18%,#ff7a1a 42%,transparent 68%);opacity:0;pointer-events:none}
+#gun{position:absolute;left:54%;bottom:-7dvh;height:min(58dvh,540px);width:auto;transform:translateX(-50%);filter:drop-shadow(0 18px 18px #000c);pointer-events:none;transition:transform .12s;z-index:3}
+#gun.aiming{transform:translateX(-54%) translateY(-10px) scale(.94)}
+#gun.reloading{transform:translateX(-50%) translateY(34px) rotate(-14deg)}
+#gun.recoil{transform:translateX(-50%) translateY(18px) rotate(-2.5deg)}
+#muzzle{position:absolute;left:calc(54% + 26px);top:49%;z-index:4;width:90px;height:90px;transform:translate(-50%,-50%);background:radial-gradient(circle,#fff 0 8%,#ffd21f 18%,#ff7a1a 42%,transparent 68%);opacity:0;pointer-events:none}
 #muzzle.flash{animation:flash .09s ease}
 @keyframes flash{0%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}100%{opacity:0;transform:translate(-50%,-50%) scale(.7)}}
 .controls{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;padding:0 16px;gap:14px}
@@ -100,7 +102,7 @@ input[type=text]:focus{border-color:var(--orange)}
 <section id="homeScreen" class="screen active">
  <div class="wrap">
   <div class="logo">AR <span>Blaster</span></div>
-  <div class="sub">ต้นแบบ v1 — ถือมือถือเป็นปืน เล่นกับเพื่อน 2–4 คนในพื้นที่จริง กล้องจะจับ <b>สีประจำตัว</b> ของผู้เล่นที่อยู่กลางเป้าเล็ง</div>
+  <div class="sub">ต้นแบบ v1.1 จับเป้าง่ายขึ้น — ถือมือถือเป็นปืน เล่นกับเพื่อน 2–4 คนในพื้นที่จริง กล้องจะจับ <b>ตัวคน + สีประจำตัว</b> ของผู้เล่นที่อยู่กลางเป้าเล็ง</div>
 
   <div class="card">
    <label for="nameInput">ชื่อผู้เล่น</label>
@@ -128,7 +130,7 @@ input[type=text]:focus{border-color:var(--orange)}
    <b>วิธีเล่นสั้น ๆ</b>
    <ol class="how">
     <li>หัวห้องสร้างห้อง แล้วส่งลิงก์หรือรหัสให้เพื่อนอีก 1–3 คน</li>
-    <li>ทุกคนเลือกสีไม่ซ้ำกัน ใส่สีนั้นจริง ๆ แล้วกดพร้อม</li>
+    <li>ทุกคนเลือกสีไม่ซ้ำกัน ใส่สีนั้นจริง ๆ ในห้องรอให้หันกล้องไปที่สีของตัวเองแล้วกด <b>เทียบสีของฉัน</b> 1 ครั้ง จากนั้นกดพร้อม</li>
     <li>หัวห้องกดเริ่มเกม ทุกคนอนุญาตใช้กล้องหลัง</li>
     <li>หันมือถือให้เพื่อนอยู่กลางเป้า กดค้าง <b>AIM</b> เพื่อซูม แล้วกด <b>FIRE</b></li>
     <li>HP 500 กระสุน 17 นัด ยิงโดนได้คะแนน คนสุดท้ายที่เหลืออยู่ชนะ</li>
@@ -158,6 +160,8 @@ input[type=text]:focus{border-color:var(--orange)}
   <div class="card">
    <button class="btn ghost" id="camTestBtn">เปิดกล้องทดสอบ</button>
    <video id="preview" playsinline muted></video>
+   <button class="btn" id="calibBtn" style="background:#7c3aed">🎯 เทียบสีของฉัน (หันกล้องไปที่เสื้อ/ผ้าสีของตัวเองให้เต็มกลางจอ แล้วกด)</button>
+   <p class="muted" style="line-height:1.55">เทียบสีครั้งเดียวในห้องรอ จะช่วยให้เพื่อนจับตัวเราได้ง่ายขึ้นมากในแสงจริงตรงนั้น</p>
    <button class="btn green" id="readyBtn">พร้อมเล่น</button>
    <button class="btn primary" id="startBtn" style="display:none">เริ่มเกม</button>
    <button class="btn ghost" id="leaveBtn">ออกจากห้อง</button>
@@ -183,16 +187,7 @@ input[type=text]:focus{border-color:var(--orange)}
  <div id="targetLabel"></div><div id="hitMarker">+</div><div id="muzzle"></div>
  <div id="feed"></div>
 
- <svg id="gun" viewBox="0 0 260 300" aria-hidden="true">
-  <defs><linearGradient id="metal" x1="0" x2="1"><stop offset="0" stop-color="#111827"/><stop offset=".48" stop-color="#4b5563"/><stop offset=".55" stop-color="#1f2937"/><stop offset="1" stop-color="#030712"/></linearGradient></defs>
-  <rect x="103" y="8" width="54" height="34" rx="8" fill="#ff7a1a"/>
-  <rect x="82" y="34" width="96" height="112" rx="16" fill="url(#metal)" stroke="#9ca3af" stroke-width="3"/>
-  <rect x="112" y="48" width="36" height="82" rx="8" fill="#0b0f14"/>
-  <circle cx="130" cy="66" r="9" fill="#ffd21f"/>
-  <path d="M70 132h122l-18 42H92z" fill="#111827" stroke="#6b7280" stroke-width="3"/>
-  <path d="M104 168h72l24 112c2 12-8 20-20 18l-48-8c-10-2-16-10-15-20z" fill="#1f2937" stroke="#6b7280" stroke-width="3"/>
-  <path d="M116 190l48 8M112 220l52 9M110 250l54 9" stroke="#4b5563" stroke-width="8" stroke-linecap="round"/>
- </svg>
+ <img id="gun" alt="ปืนพก">
 
  <div id="ammoBox"><div id="ammo">17</div><div>/ 17 นัด</div><button id="reloadBtn">รีโหลด</button></div>
  <div class="controls">
@@ -217,6 +212,9 @@ input[type=text]:focus{border-color:var(--orange)}
 
 <canvas id="scanCanvas" width="144" height="256" style="display:none"></canvas>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script src="gun-data.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
